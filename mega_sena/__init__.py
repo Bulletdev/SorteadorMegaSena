@@ -6,5 +6,5 @@ sorteios, atualizador de dados e interface gráfica (Tkinter).
 
 from mega_sena.core import METHODS, SorteadorMegaSena
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 __all__ = ["SorteadorMegaSena", "METHODS", "__version__"]
