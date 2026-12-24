@@ -1,9 +1,10 @@
-# Dependências do Projeto Gerador de Números da Mega-Sena
-
-# Sem dependências externas além das bibliotecas padrão do Python
-# Este projeto usa apenas bibliotecas padrão do Python: 
-# - tkinter (GUI)
-# - random (geração de números)
-# - typing (anotações de tipo)
-# - collections (Counter)g
-# - Thanks
+# Dependências de execução do Gerador de Números da Mega-Sena
+#
+# O projeto usa apenas a biblioteca padrão do Python:
+#   - tkinter    (interface gráfica)
+#   - random     (geração de números)
+#   - json       (leitura dos dados)
+#   - urllib     (atualização via API, em mega_sena/updater.py)
+#   - collections, typing, dataclasses, datetime, pathlib
+#
+# Para desenvolvimento (testes e lint), veja requirements-dev.txt

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mega da Virada - Estatísticas e Gerador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #15304f;
+      --ink-2: #44586b;
+      --muted: #8696a4;
+      --line: #e4e9ef;
+      --green: #00a650;
+      --green-d: #00843f;
+      --green-hero-1: #0b8a54;
+      --green-hero-2: #056a63;
+      --gold: #f3c23c;
+      --gold-d: #d9a200;
+      --blue: #1667c9;
+      --amber: #ef8a1f;
+      --font-display: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --shadow-sm: 0 1px 2px rgba(21, 48, 79, 0.06), 0 2px 8px rgba(21, 48, 79, 0.05);
+      --shadow-md: 0 4px 14px rgba(21, 48, 79, 0.08), 0 10px 30px rgba(21, 48, 79, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); background: var(--bg); color: var(--ink-2); line-height: 1.55; }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      position: relative;
+      background:
+        linear-gradient(120deg, rgba(5, 70, 48, 0.72) 0%, rgba(4, 58, 60, 0.55) 55%, rgba(5, 70, 48, 0.4) 100%),
+        url("assets/hero-bg.jpg") center / cover no-repeat;
+      background-color: var(--green-hero-1);
+      color: #fff;
+      overflow: hidden;
+      padding: 56px 20px 84px;
+    }
+    .hero-volantes {
+      position: absolute; bottom: -40px; width: 400px; max-width: 36vw;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+      pointer-events: none; z-index: 0;
+    }
+    .hero-volantes.right { right: -20px; transform: rotate(-6deg); }
+    .hero-volantes.left { left: -20px; transform: rotate(6deg) scaleX(-1); }
+    @media (max-width: 860px) { .hero-volantes { display: none; } }
+    .hero-inner { max-width: 1120px; margin: 0 auto; position: relative; z-index: 1; text-align: center; }
+    .badge-oficial {
+      display: inline-block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #fff; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 15px; border-radius: 30px; margin-bottom: 22px; font-weight: 600;
+    }
+    .hero h1 {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2.3rem, 6.5vw, 4rem); line-height: 1.0; letter-spacing: -0.01em;
+    }
+    .hero h1 .gold { color: var(--gold); }
+    .hero .sub { margin-top: 12px; font-size: 1.05rem; color: rgba(255, 255, 255, 0.82); }
+    .chips { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    .chip {
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px; padding: 10px 18px; backdrop-filter: blur(4px); text-align: left;
+    }
+    .chip .k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(255, 255, 255, 0.72); }
+    .chip .val { font-size: 1.05rem; font-weight: 700; font-family: var(--font-display); }
+    .chip.prize .val { color: var(--gold); font-size: 1.25rem; }
+
+    /* ---------- LAYOUT ---------- */
+    .wrap { max-width: 1120px; margin: -56px auto 60px; padding: 0 20px; position: relative; z-index: 2; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 26px; box-shadow: var(--shadow-sm); margin-bottom: 20px;
+    }
+    .card > h2 {
+      font-family: var(--font-display); font-weight: 700; font-size: 1.18rem; color: var(--ink);
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .card > h2 .accent { width: 4px; height: 20px; border-radius: 3px; background: var(--green); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    /* ---------- KPIs ---------- */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow-sm); }
+    .kpi .v { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: var(--green-d); line-height: 1.1; }
+    .kpi .l { font-size: 0.82rem; color: var(--muted); margin-top: 5px; }
+
+    /* ---------- Generator / Volante ---------- */
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 24px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    select, input {
+      font-family: var(--font-body); background: #fff; color: var(--ink);
+      border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 14px; font-size: 0.95rem;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--green); }
+    button#gen {
+      font-family: var(--font-display); background: var(--green); color: #fff; border: none;
+      border-radius: 10px; padding: 12px 28px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      transition: background 0.15s, transform 0.15s; box-shadow: 0 4px 12px rgba(0, 166, 80, 0.3);
+    }
+    button#gen:hover { background: var(--green-d); transform: translateY(-1px); }
+    button#gen:active { transform: translateY(0); }
+
+    .volante-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+    .volante-label b { color: var(--green-d); }
+    .volante {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px;
+      max-width: 560px; margin-bottom: 26px;
+    }
+    @media (max-width: 520px) { .volante { grid-template-columns: repeat(6, 1fr); } }
+    .cell {
+      aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid #d4dce4; border-radius: 50%; color: #93a2b0;
+      font-size: 0.82rem; font-weight: 600; font-family: var(--font-display);
+      transition: all 0.25s ease; background: #fff;
+    }
+    .cell.on {
+      background: radial-gradient(circle at 32% 28%, #3fd184, var(--green) 60%, var(--green-d));
+      color: #fff; border-color: var(--green-d); transform: scale(1.06);
+      box-shadow: 0 3px 8px rgba(0, 132, 63, 0.35);
+    }
+
+    .games-title { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .games { display: flex; flex-direction: column; gap: 10px; }
+    .game { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .game .idx { color: var(--muted); font-family: var(--font-display); font-weight: 700; width: 28px; font-size: 0.9rem; }
+    .ball {
+      width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: #fff;
+      background: radial-gradient(circle at 32% 28%, #3fd184, var(--green) 58%, var(--green-d));
+      box-shadow: 0 2px 6px rgba(0, 132, 63, 0.3);
+      animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+    @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* ---------- Bar charts ---------- */
+    .bar-row { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+    .ball-sm {
+      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.82rem; font-family: var(--font-display); color: #fff;
+      background: radial-gradient(circle at 32% 28%, #3fd184, var(--green) 58%, var(--green-d));
+    }
+    .bar-row.cold .ball-sm { background: radial-gradient(circle at 32% 28%, #6fb0f5, var(--blue) 58%, #0f4e9e); }
+    .bar-row.late .ball-sm { background: radial-gradient(circle at 32% 28%, #f7bd6a, var(--amber) 58%, #c96d08); }
+    .bar-track { flex: 1; background: #eef2f6; border-radius: 7px; height: 16px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--green-d), var(--green)); transition: width 0.7s ease; }
+    .bar-row.cold .bar-fill { background: linear-gradient(90deg, #0f4e9e, var(--blue)); }
+    .bar-row.late .bar-fill { background: linear-gradient(90deg, #c96d08, var(--amber)); }
+    .bar-val { flex: 0 0 auto; width: 78px; text-align: right; color: var(--muted); font-size: 0.82rem; }
+
+    /* ---------- Patterns ---------- */
+    .patterns { display: flex; flex-direction: column; }
+    .pattern-row { display: flex; justify-content: space-between; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); gap: 14px; }
+    .pattern-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .pattern-row:first-child { padding-top: 0; }
+    .pattern-row .lbl { color: var(--ink-2); font-size: 0.92rem; }
+    .pattern-row .val { font-family: var(--font-display); font-weight: 700; color: var(--ink); text-align: right; }
+
+    /* ---------- Bolões ---------- */
+    .muted-inline { color: var(--muted); font-weight: 500; font-size: 0.82rem; font-family: var(--font-body); }
+    .source { color: var(--muted); font-size: 0.85rem; margin: -8px 0 20px; line-height: 1.55; }
+    .source a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .source a:hover { text-decoration: underline; }
+    .boloes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .bolao {
+      border: 1px solid var(--line); border-radius: 14px; padding: 0; overflow: hidden;
+      transition: transform 0.18s, box-shadow 0.18s; background: #fff;
+    }
+    .bolao:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .bolao .top { height: 6px; background: linear-gradient(90deg, var(--gold), var(--gold-d)); }
+    .bolao .body { padding: 18px; }
+    .bolao .price { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+    .bolao .price small { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+    .bolao .meta { font-size: 0.83rem; color: var(--muted); margin: 8px 0 12px; }
+    .bolao .cotas { font-size: 0.85rem; margin-bottom: 14px; color: var(--ink-2); }
+    .bolao .cotas b { color: var(--ink); }
+    .barmini { height: 6px; border-radius: 4px; background: #eef2f6; margin-top: 7px; overflow: hidden; }
+    .barmini > span { display: block; height: 100%; background: linear-gradient(90deg, var(--green-d), var(--green)); }
+    .badges { display: flex; gap: 7px; flex-wrap: wrap; }
+    .badge { font-size: 0.73rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; background: #e6f6ee; color: var(--green-d); }
+    .badge.late { background: #fdf0e0; color: #b96806; }
+    .disclaimer { color: var(--muted); font-size: 0.8rem; margin-top: 18px; line-height: 1.55; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 10px 20px 0; line-height: 1.7; }
+    footer .warn { color: var(--ink-2); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <img class="hero-volantes left" src="assets/volantes.png" alt="" aria-hidden="true" loading="lazy">
+    <img class="hero-volantes right" src="assets/volantes.png" alt="Volantes da Mega-Sena" loading="lazy">
+    <div class="hero-inner">
+      <span class="badge-oficial">Projeto educacional - não oficial, sem vínculo com a Caixa</span>
+      <h1>Mega da <span class="gold">Virada</span></h1>
+      <p class="sub">Estatísticas do histórico real e gerador de combinações</p>
+      <div class="chips" id="hero-chips"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card">
+      <h2><span class="accent"></span> Gerador de Combinações</h2>
+      <div class="controls">
+        <div class="field">
+          <label for="method">Método</label>
+          <select id="method">
+            <option value="weighted">Sorteio Ponderado</option>
+            <option value="most_frequent">Mais Frequentes</option>
+            <option value="least_frequent">Menos Frequentes</option>
+            <option value="overdue">Atrasados</option>
+            <option value="mixed">Misto</option>
+            <option value="random">Aleatório</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qty">Jogos</label>
+          <input id="qty" type="number" min="1" max="20" value="6" style="width:90px;">
+        </div>
+        <button id="gen" type="button">Gerar jogos</button>
+      </div>
+
+      <p class="volante-label">Volante - jogo em destaque: <b id="volante-dest"></b></p>
+      <div class="volante" id="volante"></div>
+
+      <p class="games-title">Jogos gerados</p>
+      <div class="games" id="games"></div>
+    </section>
+
+    <section class="card" id="boloes-card">
+      <h2><span class="accent" style="background:var(--gold);"></span> Bolões da Mega da Virada <span id="bolao-conc" class="muted-inline"></span></h2>
+      <p class="source" id="bolao-source"></p>
+      <div class="boloes" id="boloes"></div>
+      <p class="disclaimer" id="bolao-disclaimer"></p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2><span class="accent"></span> Dezenas mais sorteadas</h2>
+        <div id="hot"></div>
+      </section>
+      <section class="card">
+        <h2><span class="accent" style="background:var(--blue);"></span> Dezenas menos sorteadas</h2>
+        <div id="cold"></div>
+      </section>
+      <section class="card">
+        <h2><span class="accent" style="background:var(--amber);"></span> Dezenas mais atrasadas</h2>
+        <div id="late"></div>
+      </section>
+      <section class="card">
+        <h2><span class="accent"></span> Padrões dos sorteios</h2>
+        <div class="patterns">
+          <div class="pattern-row"><span class="lbl">Pares x Ímpares</span><span class="val" id="evenodd"></span></div>
+          <div class="pattern-row"><span class="lbl">Soma das dezenas</span><span class="val" id="sum"></span></div>
+          <div class="pattern-row"><span class="lbl">Taxa de acúmulo</span><span class="val" id="acc"></span></div>
+          <div class="pattern-row"><span class="lbl">Sorteios de virada</span><span class="val" id="vir"></span></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p class="warn">Projeto educacional e de entretenimento. A geração de números não aumenta as chances de ganhar.</p>
+      <p>As probabilidades são as mesmas para qualquer combinação válida. Jogue com responsabilidade.</p>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="boloes.js"></script>
+  <script>
+    "use strict";
+    const DRAWS = (window.MEGA_DRAWS || []).map(d => d.n);
+    const MIN = 1, MAX = 60, SIZE = 6;
+    const ALL = Array.from({ length: MAX }, (_, i) => i + 1);
+
+    function frequency() {
+      const counts = new Map();
+      for (const d of DRAWS) for (const n of d) counts.set(n, (counts.get(n) || 0) + 1);
+      return counts;
+    }
+    const COUNTS = frequency();
+    const freqOf = n => COUNTS.get(n) || 0;
+
+    function sortedByFreq(desc) {
+      return ALL.slice().sort((a, b) => desc ? (freqOf(b) - freqOf(a) || a - b) : (freqOf(a) - freqOf(b) || a - b));
+    }
+
+    function overdueList() {
+      const total = DRAWS.length;
+      const lastSeen = new Map();
+      DRAWS.forEach((d, i) => d.forEach(n => lastSeen.set(n, i)));
+      return ALL.map(n => [n, lastSeen.has(n) ? total - 1 - lastSeen.get(n) : total])
+        .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    }
+
+    const HOT = sortedByFreq(true);
+    const COLD = sortedByFreq(false);
+    const LATE = overdueList();
+
+    function sample(pool, k) {
+      const copy = pool.slice();
+      const out = [];
+      for (let i = 0; i < k && copy.length; i++) {
+        out.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+      }
+      return out;
+    }
+
+    function weightedPick() {
+      const pool = ALL.slice();
+      const weights = pool.map(n => freqOf(n) + 1);
+      const chosen = [];
+      for (let i = 0; i < SIZE; i++) {
+        const sum = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * sum, idx = 0;
+        while (r > weights[idx]) { r -= weights[idx]; idx++; }
+        chosen.push(pool.splice(idx, 1)[0]);
+        weights.splice(idx, 1);
+      }
+      return chosen;
+    }
+
+    function generate(method) {
+      let combo;
+      if (method === "most_frequent") combo = sample(HOT.slice(0, 20), SIZE);
+      else if (method === "least_frequent") combo = sample(COLD.slice(0, 20), SIZE);
+      else if (method === "overdue") combo = sample(LATE.slice(0, 20).map(x => x[0]), SIZE);
+      else if (method === "random") combo = sample(ALL, SIZE);
+      else if (method === "weighted") combo = weightedPick();
+      else {
+        const half = sample(HOT.slice(0, 20), SIZE / 2).concat(sample(COLD.slice(0, 20), SIZE / 2));
+        const uniq = [...new Set(half)];
+        while (uniq.length < SIZE) { const c = ALL[Math.floor(Math.random() * MAX)]; if (!uniq.includes(c)) uniq.push(c); }
+        combo = uniq.slice(0, SIZE);
+      }
+      return combo.sort((a, b) => a - b);
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function buildVolante() {
+      document.getElementById("volante").innerHTML =
+        ALL.map(n => `<div class="cell" data-n="${n}">${pad(n)}</div>`).join("");
+    }
+
+    function paintVolante(nums) {
+      const set = new Set(nums);
+      document.querySelectorAll("#volante .cell").forEach(cell => {
+        cell.classList.toggle("on", set.has(Number(cell.dataset.n)));
+      });
+      document.getElementById("volante-dest").textContent = nums.map(pad).join(" - ");
+    }
+
+    function renderBars(elId, pairs, cls, unit) {
+      const maxVal = Math.max(...pairs.map(p => p[1]), 1);
+      document.getElementById(elId).innerHTML = pairs.map(([n, v]) => `
+        <div class="bar-row ${cls}">
+          <div class="ball-sm">${pad(n)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v / maxVal * 100).toFixed(1)}%"></div></div>
+          <div class="bar-val">${v} ${unit}</div>
+        </div>`).join("");
+    }
+
+    function renderGames(method, qty) {
+      const games = [];
+      for (let i = 0; i < qty; i++) games.push(generate(method));
+      document.getElementById("games").innerHTML = games.map((g, i) => `
+        <div class="game">
+          <span class="idx">${pad(i + 1)}</span>
+          ${g.map((n, j) => `<div class="ball" style="animation-delay:${j * 0.04}s">${pad(n)}</div>`).join("")}
+        </div>`).join("");
+      paintVolante(games[0]);
+    }
+
+    function formatPrize(value) {
+      if (value >= 1e9) return `R$ ${(value / 1e9).toLocaleString("pt-BR")} bilhão`;
+      if (value >= 1e6) return `R$ ${(value / 1e6).toFixed(0)} milhões`;
+      return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatBRL(value) {
+      return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function renderHeroChips() {
+      const total = window.MEGA_DRAWS.length;
+      const last = window.MEGA_DRAWS[total - 1];
+      const bol = window.MEGA_BOLOES;
+      const chips = [
+        `<div class="chip"><div class="k">Concursos na base</div><div class="val">${total.toLocaleString("pt-BR")}</div></div>`,
+        `<div class="chip"><div class="k">Último resultado</div><div class="val">#${last.c} - ${last.d}</div></div>`,
+      ];
+      if (bol && bol.concurso) {
+        chips.unshift(`<div class="chip prize"><div class="k">Prêmio estimado - concurso ${bol.concurso}</div><div class="val">${formatPrize(bol.premio_estimado)}</div></div>`);
+      }
+      document.getElementById("hero-chips").innerHTML = chips.join("");
+    }
+
+    function renderKpis() {
+      const concursos = window.MEGA_DRAWS.length;
+      const acumulados = window.MEGA_DRAWS.filter(d => d.a).length;
+      const taxa = (acumulados / concursos * 100).toFixed(0);
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div class="v">${HOT[0]} e ${HOT[1]}</div><div class="l">dezenas mais sorteadas</div></div>
+        <div class="kpi"><div class="v">${LATE[0][0]}</div><div class="l">mais atrasada (${LATE[0][1]} sorteios)</div></div>
+        <div class="kpi"><div class="v">${COLD[0]}</div><div class="l">dezena menos sorteada</div></div>
+        <div class="kpi"><div class="v">${taxa}%</div><div class="l">dos concursos acumularam</div></div>`;
+    }
+
+    function renderPatterns() {
+      let even = 0, total = 0, sMin = Infinity, sMax = -Infinity, sSum = 0;
+      for (const d of DRAWS) {
+        let s = 0;
+        for (const n of d) { if (n % 2 === 0) even++; total++; s += n; }
+        sMin = Math.min(sMin, s); sMax = Math.max(sMax, s); sSum += s;
+      }
+      const p = (even / total * 100).toFixed(1);
+      document.getElementById("evenodd").textContent = `${p}% / ${(100 - p).toFixed(1)}%`;
+      document.getElementById("sum").textContent = `mín ${sMin} · máx ${sMax} · média ${(sSum / DRAWS.length).toFixed(0)}`;
+      const acumulados = window.MEGA_DRAWS.filter(d => d.a).length;
+      const taxa = (acumulados / window.MEGA_DRAWS.length * 100).toFixed(1);
+      document.getElementById("acc").textContent = `${taxa}% (${acumulados} concursos)`;
+      const vir = window.MEGA_DRAWS.filter(d => d.d.startsWith("31/12") || d.d.startsWith("01/01")).length;
+      document.getElementById("vir").textContent = `${vir} sorteios`;
+    }
+
+    function renderBoloes() {
+      const data = window.MEGA_BOLOES;
+      const card = document.getElementById("boloes-card");
+      if (!data || !data.boloes || !data.boloes.length) {
+        if (card) card.style.display = "none";
+        return;
+      }
+
+      const hotTop = new Set(HOT.slice(0, 10));
+      const lateTop = new Set(LATE.slice(0, 10).map(x => x[0]));
+      const captura = (data.capturado_em || "").slice(0, 10).split("-").reverse().join("/");
+
+      document.getElementById("bolao-conc").textContent = `concurso ${data.concurso} · ${data.data_sorteio}`;
+
+      const loc = data.loterica || {};
+      document.getElementById("bolao-source").innerHTML =
+        `Dados de ${loc.nome_fantasia || "lotérica"}${loc.endereco ? " (" + loc.endereco + ")" : ""}, ` +
+        `capturados em ${captura}. ` +
+        `Confira disponibilidade e aposte no site oficial: ` +
+        `<a href="${data.fonte}" target="_blank" rel="noopener noreferrer">Loterias Caixa</a>.`;
+
+      document.getElementById("boloes").innerHTML = data.boloes.map(b => {
+        const quentes = b.dezenas.filter(n => hotTop.has(n)).length;
+        const atrasadas = b.dezenas.filter(n => lateTop.has(n)).length;
+        const pct = b.cotas_total ? (b.cotas_disp / b.cotas_total * 100).toFixed(0) : 0;
+        return `
+          <div class="bolao">
+            <div class="top"></div>
+            <div class="body">
+              <div class="price">${formatBRL(b.preco)} <small>/ cota</small></div>
+              <div class="meta">${b.qtd_apostas} aposta(s) de ${b.qtd_numeros} dezenas · pool de ${b.dezenas.length} dezenas</div>
+              <div class="cotas">
+                <b>${b.cotas_disp}</b> de ${b.cotas_total} cotas disponíveis
+                <div class="barmini"><span style="width:${pct}%"></span></div>
+              </div>
+              <div class="badges">
+                <span class="badge">${quentes} quente(s)</span>
+                <span class="badge late">${atrasadas} atrasada(s)</span>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("bolao-disclaimer").textContent =
+        "Snapshot informativo, não é canal de venda. A disponibilidade de cotas muda a todo momento e os bolões podem esgotar. " +
+        "As dezenas quentes/atrasadas são apenas referência estatística e não aumentam a chance de ganhar.";
+    }
+
+    buildVolante();
+    renderHeroChips();
+    renderKpis();
+    renderBoloes();
+    renderBars("hot", HOT.slice(0, 8).map(n => [n, freqOf(n)]), "", "vezes");
+    renderBars("cold", COLD.slice(0, 8).map(n => [n, freqOf(n)]), "cold", "vezes");
+    renderBars("late", LATE.slice(0, 8), "late", "sorteios");
+    renderPatterns();
+    renderGames("weighted", 6);
+
+    document.getElementById("gen").addEventListener("click", (event) => {
+      event.preventDefault();
+      const method = document.getElementById("method").value;
+      let qty = parseInt(document.getElementById("qty").value, 10);
+      if (!Number.isFinite(qty) || qty < 1) qty = 1;
+      if (qty > 20) qty = 20;
+      renderGames(method, qty);
+    });
+  </script>
+</body>
+</html>

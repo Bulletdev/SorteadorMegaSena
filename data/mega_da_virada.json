@@ -1,0 +1,257 @@
+[
+  {
+    "ano": 2011,
+    "concurso": 1350,
+    "data": "31/12/2011",
+    "dezenas": [
+      "03",
+      "04",
+      "29",
+      "36",
+      "45",
+      "55"
+    ],
+    "ganhadores_6": 5,
+    "premio_6": 35523497.52,
+    "acumulou": false,
+    "arrecadacao": 549326718.0
+  },
+  {
+    "ano": 2012,
+    "concurso": 1455,
+    "data": "31/12/2012",
+    "dezenas": [
+      "14",
+      "32",
+      "33",
+      "36",
+      "41",
+      "52"
+    ],
+    "ganhadores_6": 3,
+    "premio_6": 81594699.72,
+    "acumulou": false,
+    "arrecadacao": 640548924.0
+  },
+  {
+    "ano": 2013,
+    "concurso": 1560,
+    "data": "31/12/2013",
+    "dezenas": [
+      "20",
+      "30",
+      "36",
+      "38",
+      "47",
+      "53"
+    ],
+    "ganhadores_6": 4,
+    "premio_6": 56169465.02,
+    "acumulou": false,
+    "arrecadacao": 758218978.0
+  },
+  {
+    "ano": 2014,
+    "concurso": 1665,
+    "data": "31/12/2014",
+    "dezenas": [
+      "01",
+      "05",
+      "11",
+      "16",
+      "20",
+      "56"
+    ],
+    "ganhadores_6": 4,
+    "premio_6": 65823888.16,
+    "acumulou": false,
+    "arrecadacao": 871318160.0
+  },
+  {
+    "ano": 2015,
+    "concurso": 1775,
+    "data": "31/12/2015",
+    "dezenas": [
+      "02",
+      "18",
+      "31",
+      "42",
+      "51",
+      "56"
+    ],
+    "ganhadores_6": 6,
+    "premio_6": 41088919.05,
+    "acumulou": false,
+    "arrecadacao": 620312112.0
+  },
+  {
+    "ano": 2016,
+    "concurso": 1890,
+    "data": "31/12/2016",
+    "dezenas": [
+      "05",
+      "11",
+      "22",
+      "24",
+      "51",
+      "53"
+    ],
+    "ganhadores_6": 6,
+    "premio_6": 36824758.22,
+    "acumulou": false,
+    "arrecadacao": 735869326.5
+  },
+  {
+    "ano": 2017,
+    "concurso": 2000,
+    "data": "31/12/2017",
+    "dezenas": [
+      "03",
+      "06",
+      "10",
+      "17",
+      "34",
+      "37"
+    ],
+    "ganhadores_6": 17,
+    "premio_6": 18042279.04,
+    "acumulou": false,
+    "arrecadacao": 890947368.5
+  },
+  {
+    "ano": 2018,
+    "concurso": 2110,
+    "data": "31/12/2018",
+    "dezenas": [
+      "05",
+      "10",
+      "12",
+      "18",
+      "25",
+      "33"
+    ],
+    "ganhadores_6": 52,
+    "premio_6": 5818007.36,
+    "acumulou": false,
+    "arrecadacao": 886048366.0
+  },
+  {
+    "ano": 2019,
+    "concurso": 2220,
+    "data": "31/12/2019",
+    "dezenas": [
+      "03",
+      "35",
+      "38",
+      "40",
+      "57",
+      "58"
+    ],
+    "ganhadores_6": 4,
+    "premio_6": 76053459.66,
+    "acumulou": false,
+    "arrecadacao": 1028882101.5
+  },
+  {
+    "ano": 2020,
+    "concurso": 2330,
+    "data": "31/12/2020",
+    "dezenas": [
+      "17",
+      "20",
+      "22",
+      "35",
+      "41",
+      "42"
+    ],
+    "ganhadores_6": 2,
+    "premio_6": 162625108.22,
+    "acumulou": false,
+    "arrecadacao": 1175719054.5
+  },
+  {
+    "ano": 2021,
+    "concurso": 2440,
+    "data": "31/12/2021",
+    "dezenas": [
+      "12",
+      "15",
+      "23",
+      "32",
+      "33",
+      "46"
+    ],
+    "ganhadores_6": 2,
+    "premio_6": 189062363.74,
+    "acumulou": false,
+    "arrecadacao": 1510256529.0
+  },
+  {
+    "ano": 2022,
+    "concurso": 2550,
+    "data": "31/12/2022",
+    "dezenas": [
+      "04",
+      "05",
+      "10",
+      "34",
+      "58",
+      "59"
+    ],
+    "ganhadores_6": 5,
+    "premio_6": 108393993.26,
+    "acumulou": false,
+    "arrecadacao": 1958449342.5
+  },
+  {
+    "ano": 2023,
+    "concurso": 2670,
+    "data": "31/12/2023",
+    "dezenas": [
+      "21",
+      "24",
+      "33",
+      "41",
+      "48",
+      "56"
+    ],
+    "ganhadores_6": 5,
+    "premio_6": 117778204.25,
+    "acumulou": false,
+    "arrecadacao": 2426252750.0
+  },
+  {
+    "ano": 2024,
+    "concurso": 2810,
+    "data": "31/12/2024",
+    "dezenas": [
+      "01",
+      "17",
+      "19",
+      "29",
+      "50",
+      "57"
+    ],
+    "ganhadores_6": 8,
+    "premio_6": 79435770.67,
+    "acumulou": false,
+    "arrecadacao": 2490296805.0
+  },
+  {
+    "ano": 2025,
+    "concurso": 2955,
+    "data": "01/01/2026",
+    "dezenas": [
+      "09",
+      "13",
+      "21",
+      "32",
+      "33",
+      "59"
+    ],
+    "ganhadores_6": 6,
+    "premio_6": 181892881.09,
+    "acumulou": false,
+    "arrecadacao": 3052431720.0
+  }
+]
