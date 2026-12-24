@@ -102,13 +102,19 @@
       border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 14px; font-size: 0.95rem;
     }
     select:focus, input:focus { outline: none; border-color: var(--green); }
-    button#gen {
+    button#gen, button#calc-btn {
       font-family: var(--font-display); background: var(--green); color: #fff; border: none;
       border-radius: 10px; padding: 12px 28px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
       transition: background 0.15s, transform 0.15s; box-shadow: 0 4px 12px rgba(0, 166, 80, 0.3);
     }
-    button#gen:hover { background: var(--green-d); transform: translateY(-1px); }
-    button#gen:active { transform: translateY(0); }
+    button#gen:hover, button#calc-btn:hover { background: var(--green-d); transform: translateY(-1px); }
+    button#gen:active, button#calc-btn:active { transform: translateY(0); }
+    button.ghost {
+      font-family: var(--font-display); background: #fff; color: var(--green-d);
+      border: 1.5px solid var(--green); border-radius: 10px; padding: 11px 20px;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: background 0.15s;
+    }
+    button.ghost:hover { background: #f0faf4; }
 
     .volante-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
     .volante-label b { color: var(--green-d); }
@@ -141,6 +147,39 @@
       animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
     }
     @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* ---------- Últimos resultados ---------- */
+    .draws-note { font-size: 0.85rem; color: var(--ink-2); margin-bottom: 16px; background: #f4f8fb; border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+    .draw-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .draw-row:last-child { border-bottom: none; }
+    .draw-meta { width: 78px; display: flex; flex-direction: column; font-size: 0.74rem; color: var(--muted); }
+    .draw-meta b { color: var(--ink); font-family: var(--font-display); font-size: 0.88rem; }
+    .draw-balls { display: flex; gap: 5px; flex-wrap: nowrap; flex: 1; }
+    .ball.draw {
+      width: 33px; height: 33px; font-size: 0.8rem; color: var(--ink);
+      background: #fff; border: 2px solid var(--line); box-shadow: var(--shadow-sm);
+      animation: none;
+    }
+    .match-badge { font-size: 0.72rem; padding: 4px 9px; }
+    .ball.draw.match {
+      color: #5a3d00; border-color: var(--gold-d);
+      background: radial-gradient(circle at 32% 28%, #ffe08a, var(--gold) 58%, var(--gold-d));
+    }
+    .match-badge { font-size: 0.75rem; padding: 5px 11px; border-radius: 20px; background: #eef2f6; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .match-badge.hit { background: #fdf0e0; color: #b96806; }
+
+    /* ---------- Calculadora ---------- */
+    .calc-intro { color: var(--ink-2); font-size: 0.9rem; margin-bottom: 16px; }
+    .calc-warn { color: #b94a3f; font-size: 0.9rem; font-weight: 600; }
+    .calc-balls { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 6px; }
+    @media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+    .calc-box h3 { font-family: var(--font-display); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 10px; }
+    .calc-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .calc-table td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+    .calc-table td:last-child { text-align: right; font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+    .calc-table tr:last-child td { border-bottom: none; }
+    .calc-concl { margin-top: 18px; font-size: 0.88rem; color: var(--ink-2); background: #f4f8fb; border-left: 3px solid var(--green); padding: 12px 15px; border-radius: 0 8px 8px 0; }
 
     /* ---------- Bar charts ---------- */
     .bar-row { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
@@ -209,6 +248,7 @@
   <main class="wrap">
     <section class="kpis" id="kpis"></section>
 
+    <div class="grid" style="align-items:start;">
     <section class="card">
       <h2><span class="accent"></span> Gerador de Combinações</h2>
       <div class="controls">
@@ -235,6 +275,27 @@
 
       <p class="games-title">Jogos gerados</p>
       <div class="games" id="games"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="accent"></span> Últimos 10 resultados <span class="muted-inline">vs jogo em destaque</span></h2>
+      <p class="draws-note" id="last-draws-note"></p>
+      <div id="last-draws"></div>
+    </section>
+    </div>
+
+    <section class="card">
+      <h2><span class="accent"></span> Calculadora de Chances</h2>
+      <p class="calc-intro">Digite 6 dezenas (1 a 60) e veja as chances reais dessa aposta e como ela teria se saído nos 3099 sorteios do histórico.</p>
+      <div class="controls">
+        <div class="field">
+          <label for="calc-input">Suas dezenas</label>
+          <input id="calc-input" type="text" placeholder="09 10 22 39 53 57" style="width:240px;">
+        </div>
+        <button id="calc-btn" type="button">Calcular</button>
+        <button id="calc-dest" type="button" class="ghost">Usar jogo em destaque</button>
+      </div>
+      <div id="calc-result"></div>
     </section>
 
     <section class="card" id="boloes-card">
@@ -281,6 +342,7 @@
     const DRAWS = (window.MEGA_DRAWS || []).map(d => d.n);
     const MIN = 1, MAX = 60, SIZE = 6;
     const ALL = Array.from({ length: MAX }, (_, i) => i + 1);
+    let currentDestaque = [];
 
     function frequency() {
       const counts = new Map();
@@ -378,7 +440,110 @@
           <span class="idx">${pad(i + 1)}</span>
           ${g.map((n, j) => `<div class="ball" style="animation-delay:${j * 0.04}s">${pad(n)}</div>`).join("")}
         </div>`).join("");
+      currentDestaque = games[0];
       paintVolante(games[0]);
+      renderLastDraws(games[0]);
+    }
+
+    function comb(n, k) {
+      if (k < 0 || k > n) return 0;
+      const kk = Math.min(k, n - k);
+      let r = 1;
+      for (let i = 0; i < kk; i++) r = r * (n - i) / (i + 1);
+      return Math.round(r);
+    }
+    const TOTAL6 = comb(MAX, SIZE);
+
+    function parseCombo(str) {
+      const nums = (str.match(/\d+/g) || []).map(Number);
+      return [...new Set(nums)];
+    }
+
+    function renderCalc(combo) {
+      const el = document.getElementById("calc-result");
+      const valid = combo.length === SIZE && combo.every(n => n >= MIN && n <= MAX);
+      if (!valid) {
+        el.innerHTML = '<p class="calc-warn">Informe exatamente 6 dezenas distintas entre 1 e 60.</p>';
+        return;
+      }
+      const set = new Set(combo);
+      const sorted = [...combo].sort((a, b) => a - b);
+
+      const tiers = [[6, "Sena"], [5, "Quina"], [4, "Quadra"]];
+      const oddsRows = tiers.map(([ac, name]) => {
+        const ways = comb(SIZE, ac) * comb(MAX - SIZE, SIZE - ac);
+        const one = Math.round(TOTAL6 / ways);
+        return `<tr><td>${name} (${ac})</td><td>1 em ${one.toLocaleString("pt-BR")}</td></tr>`;
+      }).join("");
+      const waysPrize = comb(SIZE, 4) * comb(MAX - SIZE, 2) + comb(SIZE, 5) * comb(MAX - SIZE, 1) + 1;
+      const pPrize = waysPrize / TOTAL6;
+
+      const hist = {};
+      let best = 0;
+      let bestC = null;
+      for (const d of window.MEGA_DRAWS) {
+        let m = 0;
+        for (const n of d.n) if (set.has(n)) m++;
+        hist[m] = (hist[m] || 0) + 1;
+        if (m > best) { best = m; bestC = d.c; }
+      }
+      const totalDraws = window.MEGA_DRAWS.length;
+      const btRows = [6, 5, 4, 3, 2, 1, 0]
+        .filter(k => hist[k])
+        .map(k => `<tr><td>${k} acerto(s)</td><td>${hist[k]} sorteio(s)</td></tr>`)
+        .join("");
+      const prizes = (hist[4] || 0) + (hist[5] || 0) + (hist[6] || 0);
+      const expected = (totalDraws * pPrize).toFixed(2);
+
+      const balls = sorted.map(n => `<div class="ball draw match">${pad(n)}</div>`).join("");
+      el.innerHTML = `
+        <div class="calc-balls">${balls}</div>
+        <div class="calc-grid">
+          <div class="calc-box">
+            <h3>Chances desta aposta (R$ 6)</h3>
+            <table class="calc-table">${oddsRows}
+              <tr><td>Ganhar algo (quadra+)</td><td>1 em ${Math.round(1 / pPrize).toLocaleString("pt-BR")}</td></tr>
+            </table>
+          </div>
+          <div class="calc-box">
+            <h3>Backtest nos ${totalDraws.toLocaleString("pt-BR")} sorteios reais</h3>
+            <table class="calc-table">${btRows}</table>
+          </div>
+        </div>
+        <p class="calc-concl">
+          Máximo que esta combinação já fez na história: <b>${best} acerto(s)</b>${bestC ? ` (concurso ${bestC})` : ""}.
+          Ela teria dado <b>${prizes}</b> prêmio(s) (quadra+) em ${totalDraws.toLocaleString("pt-BR")} sorteios,
+          contra <b>${expected}</b> esperados por puro acaso.
+          Importante: estas chances são <b>idênticas</b> para qualquer combinação, inclusive 01-02-03-04-05-06,
+          não existe combinação "mais provável", é aleatoriedade.
+        </p>`;
+    }
+
+    function renderLastDraws(destaque) {
+      const setD = new Set(destaque || []);
+      const last = window.MEGA_DRAWS.slice(-10).reverse();
+      let maxMatch = 0;
+      let totalMatch = 0;
+      document.getElementById("last-draws").innerHTML = last.map(d => {
+        const matches = d.n.filter(n => setD.has(n)).length;
+        maxMatch = Math.max(maxMatch, matches);
+        totalMatch += matches;
+        const balls = d.n
+          .map(n => `<div class="ball draw ${setD.has(n) ? "match" : ""}">${pad(n)}</div>`)
+          .join("");
+        return `
+          <div class="draw-row">
+            <div class="draw-meta"><b>#${d.c}</b><span>${d.d}</span></div>
+            <div class="draw-balls">${balls}</div>
+            <span class="match-badge ${matches ? "hit" : ""}">${matches} em comum</span>
+          </div>`;
+      }).join("");
+
+      const media = (totalMatch / last.length).toFixed(1);
+      document.getElementById("last-draws-note").textContent =
+        `O jogo em destaque teria no máximo ${maxMatch} dezena(s) em comum com algum dos últimos 10 sorteios ` +
+        `(média ${media} por sorteio). O esperado por puro acaso é ~0,6 por sorteio, ou seja, nenhum padrão aproveitável, ` +
+        `é aleatoriedade.`;
     }
 
     function formatPrize(value) {
@@ -499,6 +664,23 @@
       if (qty > 20) qty = 20;
       renderGames(method, qty);
     });
+
+    const calcInput = document.getElementById("calc-input");
+    document.getElementById("calc-btn").addEventListener("click", (event) => {
+      event.preventDefault();
+      renderCalc(parseCombo(calcInput.value));
+    });
+    document.getElementById("calc-dest").addEventListener("click", (event) => {
+      event.preventDefault();
+      calcInput.value = currentDestaque.map(pad).join(" ");
+      renderCalc([...currentDestaque]);
+    });
+    calcInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") { event.preventDefault(); renderCalc(parseCombo(calcInput.value)); }
+    });
+
+    calcInput.value = "09 10 22 39 53 57";
+    renderCalc(parseCombo(calcInput.value));
   </script>
 </body>
 </html>
