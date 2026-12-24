@@ -24,7 +24,7 @@ from mega_sena.data import ALL_DRAWS_FILE, VIRADA_FILE, load_draws
 API_BASE = "https://loteriascaixa-api.herokuapp.com/api/megasena"
 WEB_DATA_FILE = ALL_DRAWS_FILE.parent.parent / "web" / "data.js"
 TIMEOUT_SECONDS = 60
-USER_AGENT = "SorteadorMegaSena/2.0 (+https://github.com/Bulletdev/SorteadorMegaSena)"
+USER_AGENT = "SorteadorMegaSena/3.0 (+https://github.com/Bulletdev/SorteadorMegaSena)"
 
 
 def _fetch_json(url: str) -> object:

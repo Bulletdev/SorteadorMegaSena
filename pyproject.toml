@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sorteador-mega-sena"
-version = "2.0.0"
+version = "3.0.0"
 description = "Gerador de números da Mega-Sena com análise estatística sobre o histórico real de sorteios"
 readme = "README.md"
 requires-python = ">=3.9"
