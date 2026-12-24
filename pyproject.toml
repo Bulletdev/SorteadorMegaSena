@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sorteador-mega-sena"
+version = "2.0.0"
+description = "Gerador de números da Mega-Sena com análise estatística sobre o histórico real de sorteios"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Michael Bullet", email = "contato@michaelbullet.com" }]
+keywords = ["mega-sena", "loteria", "estatistica", "tkinter"]
+dependencies = []
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pylint>=3.0", "flake8>=6.0"]
+
+[project.urls]
+Homepage = "https://github.com/Bulletdev/SorteadorMegaSena"
+Repository = "https://github.com/Bulletdev/SorteadorMegaSena"
+
+[project.scripts]
+sorteador-mega-sena = "mega_sena.gui:main"
+
+[tool.setuptools]
+packages = ["mega_sena"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pylint.main]
+ignored-modules = ["tkinter", "tkinter.ttk"]
+fail-under = 9.0
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint."messages control"]
+disable = ["too-few-public-methods", "import-outside-toplevel"]

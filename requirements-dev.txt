@@ -1,0 +1,6 @@
+# Dependências de desenvolvimento
+-r requirements.txt
+
+pytest>=7.0
+pylint>=3.0
+flake8>=6.0
