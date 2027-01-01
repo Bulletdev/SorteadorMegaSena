@@ -24,7 +24,6 @@ import random
 import re
 from collections import Counter
 from math import comb, exp
-from typing import Dict, List, Optional, Tuple
 
 from mega_sena.data import COMBINATION_SIZE, MAX_NUMBER, MIN_NUMBER, load_draws
 
@@ -32,7 +31,7 @@ TOTAL_COMBINATIONS = comb(MAX_NUMBER, COMBINATION_SIZE)
 _POOL = list(range(MIN_NUMBER, MAX_NUMBER + 1))
 
 
-def parse_combo(text: str) -> List[int]:
+def parse_combo(text: str) -> list[int]:
     """Converte um texto com 6 dezenas em uma lista ordenada validada.
 
     Raises:
@@ -46,7 +45,7 @@ def parse_combo(text: str) -> List[int]:
     return numbers
 
 
-def theoretical_counts(n_draws: int) -> Dict[int, float]:
+def theoretical_counts(n_draws: int) -> dict[int, float]:
     """Número esperado de sorteios com k acertos, para k de 0 a 6."""
     return {
         hits: n_draws
@@ -58,14 +57,14 @@ def theoretical_counts(n_draws: int) -> Dict[int, float]:
 
 
 def simulate_matches(
-    combo: List[int], n_draws: int, seed: Optional[int] = None
+    combo: list[int], n_draws: int, seed: int | None = None
 ) -> Counter:
     """Simula ``n_draws`` sorteios e conta os acertos da combinação dada.
 
     Returns:
         Counter mapeando número de acertos (0-6) para quantas vezes ocorreu.
     """
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec B311
     target = set(combo)
     counts: Counter = Counter()
     for _ in range(n_draws):
@@ -79,9 +78,9 @@ def collision_probability(n_draws: int) -> float:
     return 1 - exp(-n_draws * (n_draws - 1) / (2 * TOTAL_COMBINATIONS))
 
 
-def find_repeats(n_draws: int, seed: Optional[int] = None) -> Dict[Tuple[int, ...], int]:
+def find_repeats(n_draws: int, seed: int | None = None) -> dict[tuple[int, ...], int]:
     """Simula ``n_draws`` sorteios e retorna as combinações completas repetidas."""
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec B311
     seen: Counter = Counter()
     for _ in range(n_draws):
         seen[tuple(sorted(rng.sample(_POOL, COMBINATION_SIZE)))] += 1
@@ -89,14 +88,14 @@ def find_repeats(n_draws: int, seed: Optional[int] = None) -> Dict[Tuple[int, ..
 
 
 def collision_experiment(
-    n_draws: int, trials: int, seed: Optional[int] = None
-) -> Tuple[int, int]:
+    n_draws: int, trials: int, seed: int | None = None
+) -> tuple[int, int]:
     """Repete o teste de colisão ``trials`` vezes.
 
     Returns:
         Par (tandas com alguma repetição, total de combinações repetidas).
     """
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec B311
     trials_with_repeat = 0
     total_repeats = 0
     for _ in range(trials):
@@ -110,7 +109,7 @@ def collision_experiment(
     return trials_with_repeat, total_repeats
 
 
-def real_duplicates() -> Tuple[Dict[Tuple[int, ...], int], int]:
+def real_duplicates() -> tuple[dict[tuple[int, ...], int], int]:
     """Verifica repetições de combinações completas no histórico real.
 
     Returns:
@@ -187,7 +186,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Ponto de entrada da linha de comando."""
     parser = _build_parser()
     args = parser.parse_args(argv)

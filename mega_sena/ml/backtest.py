@@ -20,9 +20,10 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Sequence
 from math import comb
 from statistics import mean
-from typing import Callable, Dict, List, Optional, Sequence
+from typing import Callable
 
 from mega_sena.core import score_anti_divisao
 from mega_sena.data import (
@@ -38,10 +39,10 @@ JANELA_PADRAO = 500
 
 # Uma estrategia recebe o estado do passado (frequencia acumulada e atraso de
 # cada dezena) e devolve uma aposta de 6 dezenas.
-Estrategia = Callable[[Counter, Dict[int, int]], List[int]]
+Estrategia = Callable[[Counter, dict[int, int]], list[int]]
 
 
-def _ranking_por_frequencia(freq: Counter) -> List[int]:
+def _ranking_por_frequencia(freq: Counter) -> list[int]:
     """Dezenas de 1 a 60 ordenadas por frequencia crescente (desempate pelo numero)."""
     return sorted(
         range(MIN_NUMBER, MAX_NUMBER + 1),
@@ -49,24 +50,24 @@ def _ranking_por_frequencia(freq: Counter) -> List[int]:
     )
 
 
-def estrategia_mais_frequentes(freq: Counter, _atrasos: Dict[int, int]) -> List[int]:
+def estrategia_mais_frequentes(freq: Counter, _atrasos: dict[int, int]) -> list[int]:
     """As 6 dezenas que mais sairam ate aqui."""
     return _ranking_por_frequencia(freq)[-COMBINATION_SIZE:]
 
 
-def estrategia_menos_frequentes(freq: Counter, _atrasos: Dict[int, int]) -> List[int]:
+def estrategia_menos_frequentes(freq: Counter, _atrasos: dict[int, int]) -> list[int]:
     """As 6 dezenas que menos sairam ate aqui."""
     return _ranking_por_frequencia(freq)[:COMBINATION_SIZE]
 
 
-def estrategia_mais_atrasadas(_freq: Counter, atrasos: Dict[int, int]) -> List[int]:
+def estrategia_mais_atrasadas(_freq: Counter, atrasos: dict[int, int]) -> list[int]:
     """As 6 dezenas com maior intervalo desde a ultima aparicao."""
     return sorted(atrasos, key=lambda dezena: atrasos[dezena], reverse=True)[
         :COMBINATION_SIZE
     ]
 
 
-ESTRATEGIAS: Dict[str, Estrategia] = {
+ESTRATEGIAS: dict[str, Estrategia] = {
     "mais_frequentes": estrategia_mais_frequentes,
     "menos_frequentes": estrategia_menos_frequentes,
     "mais_atrasadas": estrategia_mais_atrasadas,
@@ -75,7 +76,7 @@ ESTRATEGIAS: Dict[str, Estrategia] = {
 
 def walk_forward(
     draws: Sequence[Draw], janela: int = JANELA_PADRAO
-) -> Dict[str, List[int]]:
+) -> dict[str, list[int]]:
     """Avalia cada estrategia nos ultimos ``janela`` sorteios, sem espiar o futuro.
 
     Para cada sorteio testado, a aposta e gerada apenas com os dados anteriores.
@@ -89,8 +90,8 @@ def walk_forward(
     """
     inicio = max(1, len(draws) - janela)
     freq: Counter = Counter()
-    ultima_vez: Dict[int, int] = {}
-    acertos: Dict[str, List[int]] = {nome: [] for nome in ESTRATEGIAS}
+    ultima_vez: dict[int, int] = {}
+    acertos: dict[str, list[int]] = {nome: [] for nome in ESTRATEGIAS}
 
     for indice, sorteio in enumerate(draws):
         if indice >= inicio:
@@ -110,7 +111,7 @@ def walk_forward(
     return acertos
 
 
-def resumo_acertos(acertos: Sequence[int]) -> Dict[str, float]:
+def resumo_acertos(acertos: Sequence[int]) -> dict[str, float]:
     """Agrega uma lista de acertos em metricas (media e taxas por faixa)."""
     total = len(acertos)
     if total == 0:
@@ -132,7 +133,7 @@ def probabilidade_exatos(acertos: int) -> float:
     ) / TOTAL_COMBINACOES
 
 
-def baseline_aleatorio() -> Dict[str, float]:
+def baseline_aleatorio() -> dict[str, float]:
     """Desempenho teorico exato de uma aposta aleatoria (o que se tem que bater)."""
     return {
         "apostas": float("inf"),
@@ -143,7 +144,7 @@ def baseline_aleatorio() -> Dict[str, float]:
     }
 
 
-def evidencia_anti_divisao(draws: Sequence[Draw]) -> Dict[str, float]:
+def evidencia_anti_divisao(draws: Sequence[Draw]) -> dict[str, float]:
     """Testa a premissa da anti-divisao com os ganhadores reais da sena.
 
     Premissa: combinacoes de aparencia 'popular' (score anti-divisao baixo) sao
@@ -175,7 +176,7 @@ def evidencia_anti_divisao(draws: Sequence[Draw]) -> Dict[str, float]:
     }
 
 
-def _imprime_tabela(resultados: Dict[str, Dict[str, float]]) -> None:
+def _imprime_tabela(resultados: dict[str, dict[str, float]]) -> None:
     """Imprime a tabela comparativa de estrategias e baseline."""
     cabecalho = f"{'Estrategia':<20}{'media acertos':>14}{'% quadra+':>12}{'% quina+':>11}"
     print(cabecalho)
@@ -238,7 +239,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Ponto de entrada da linha de comando."""
     parser = _build_parser()
     args = parser.parse_args(argv)

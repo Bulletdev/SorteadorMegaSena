@@ -251,7 +251,7 @@ class SorteadorMegaSena:
         candidatos: Dict[tuple, List[int]] = {}
         # Gera candidatos distintos; o limite de tentativas evita laço infinito.
         for _ in range(total * 5):
-            combo = sorted(random.sample(self.all_numbers, COMBINATION_SIZE))
+            combo = sorted(random.sample(self.all_numbers, COMBINATION_SIZE))  # nosec B311
             candidatos[tuple(combo)] = combo
             if len(candidatos) >= total:
                 break

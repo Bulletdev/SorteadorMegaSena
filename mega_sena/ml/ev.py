@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 from math import comb, exp
-from typing import Dict, List, Optional
 
 from mega_sena.core import probabilidade_acerto
 from mega_sena.data import COMBINATION_SIZE, MAX_NUMBER
@@ -65,11 +64,11 @@ def premio_medio_dividido(premio: float, outros_ganhadores_esperados: float) -> 
 
 
 def valor_esperado(
-    premios: Dict[int, float],
+    premios: dict[int, float],
     apostas: int,
     custo: float = CUSTO_PADRAO,
     k: int = COMBINATION_SIZE,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """EV líquido de um bilhete, somando as faixas e descontando a divisão.
 
     Args:
@@ -82,7 +81,7 @@ def valor_esperado(
         Dicionário com o EV de cada faixa, o ``ev`` total líquido e o
         ``retorno`` (EV total / custo).
     """
-    detalhe: Dict[str, float] = {}
+    detalhe: dict[str, float] = {}
     bruto = 0.0
     for acertos, bolo in premios.items():
         prob = probabilidade_acerto(k, acertos)
@@ -147,7 +146,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Ponto de entrada da linha de comando."""
     parser = _build_parser()
     args = parser.parse_args(argv)

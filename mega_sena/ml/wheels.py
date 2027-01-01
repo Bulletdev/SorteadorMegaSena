@@ -21,14 +21,14 @@ from __future__ import annotations
 import argparse
 import random
 import re
+from collections.abc import Sequence
 from itertools import combinations
 from math import comb
-from typing import List, Optional, Sequence, Tuple
 
 from mega_sena.data import COMBINATION_SIZE, MAX_NUMBER, MIN_NUMBER
 
 
-def parse_pool(text: str) -> List[int]:
+def parse_pool(text: str) -> list[int]:
     """Converte um texto com dezenas num pool ordenado e validado.
 
     Raises:
@@ -48,8 +48,8 @@ def covering_design(
     pool: Sequence[int],
     garantia: int = 4,
     k: int = COMBINATION_SIZE,
-    seed: Optional[int] = None,
-) -> List[List[int]]:
+    seed: int | None = None,
+) -> list[list[int]]:
     """Gera jogos de ``k`` dezenas cobrindo toda ``garantia``-combinação do pool.
 
     Busca gulosa (*greedy set cover*): a cada passo escolhe o jogo que cobre o
@@ -76,17 +76,17 @@ def covering_design(
         raise ValueError("A garantia não pode exceder o tamanho do pool")
 
     # Pré-computa, para cada jogo candidato, as combinações-alvo que ele cobre.
-    candidatos: List[Tuple[Tuple[int, ...], frozenset]] = [
+    candidatos: list[tuple[tuple[int, ...], frozenset]] = [
         (jogo, frozenset(combinations(jogo, garantia)))
         for jogo in combinations(dezenas, k)
     ]
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec B311
     rng.shuffle(candidatos)
 
-    escolhidos: List[List[int]] = []
+    escolhidos: list[list[int]] = []
     descobertos = set(combinations(dezenas, garantia))
     while descobertos:
-        melhor_jogo: Optional[Tuple[int, ...]] = None
+        melhor_jogo: tuple[int, ...] | None = None
         melhor_cobre: frozenset = frozenset()
         melhor_cobertura = 0
         for jogo, cobre in candidatos:
@@ -175,7 +175,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Ponto de entrada da linha de comando."""
     parser = _build_parser()
     args = parser.parse_args(argv)
