@@ -87,6 +87,73 @@ def sum_distribution(draws: Sequence[Sequence[int]]) -> Dict[str, float]:
     }
 
 
+# Faixa central de soma que concentra ~70% das combinações de 6 dezenas (média 183).
+SOMA_CENTRAL_MIN = 150
+SOMA_CENTRAL_MAX = 216
+
+
+def parity_distribution(draws: Sequence[Sequence[int]]) -> Dict[str, int]:
+    """Distribui os sorteios pelo padrão de paridade (pares/ímpares).
+
+    Para cada sorteio conta quantas dezenas são pares e classifica o padrão como
+    ``"3P/3I"``, ``"4P/2I"`` etc. Retorna um dicionário ordenado do padrão mais
+    comum ao menos comum.
+    """
+    counter: Counter = Counter()
+    for draw in draws:
+        pares = sum(1 for num in draw if num % 2 == 0)
+        impares = len(draw) - pares
+        counter[f"{pares}P/{impares}I"] += 1
+    return dict(counter.most_common())
+
+
+def soma_central(dezenas: Sequence[int]) -> bool:
+    """Indica se a soma das dezenas cai na faixa central (150 a 216).
+
+    Filtrar por soma central não muda a chance individual, mas mantém os jogos
+    de um lote representativos da massa central da distribuição.
+    """
+    return SOMA_CENTRAL_MIN <= sum(dezenas) <= SOMA_CENTRAL_MAX
+
+
+def chi_square_uniformity(draws: Sequence[Sequence[int]]) -> Dict[str, float]:
+    """Teste de aderência Qui-Quadrado para a uniformidade das dezenas.
+
+    Compara a frequência observada de cada dezena com a esperada sob
+    equiprobabilidade (E = 6 * T / 60). Um ``chi2`` acima do valor crítico
+    (87.17 para gl=59, p<0.01) sugere desvio da aleatoriedade uniforme.
+
+    Args:
+        draws: Sorteios a auditar.
+
+    Returns:
+        Dicionário com ``chi2``, ``graus_liberdade``, ``esperado``,
+        ``valor_critico`` (p<0.01) e ``significativo`` (bool).
+    """
+    total = len(draws)
+    quantidade_dezenas = MAX_NUMBER - MIN_NUMBER + 1
+    if total == 0:
+        return {
+            "chi2": 0.0,
+            "graus_liberdade": quantidade_dezenas - 1,
+            "esperado": 0.0,
+            "valor_critico": 87.17,
+            "significativo": False,
+        }
+
+    counts = frequency_full(draws)
+    esperado = len(draws[0]) * total / quantidade_dezenas if draws[0] else 0.0
+    chi2 = sum((counts[num] - esperado) ** 2 / esperado for num in ALL_NUMBERS)
+    valor_critico = 87.17  # qui-quadrado, gl=59, p=0.01
+    return {
+        "chi2": round(chi2, 4),
+        "graus_liberdade": quantidade_dezenas - 1,
+        "esperado": round(esperado, 4),
+        "valor_critico": valor_critico,
+        "significativo": chi2 > valor_critico,
+    }
+
+
 def top_pairs(draws: Sequence[Sequence[int]], top: int = 10) -> List[Tuple[Tuple[int, int], int]]:
     """Pares de dezenas que mais saíram juntos."""
     from itertools import combinations
@@ -115,5 +182,7 @@ def summary(draws: List[Draw]) -> Dict[str, object]:
         "menos_frequentes": least_frequent(numbers, 10),
         "mais_atrasadas": overdue(numbers, 10),
         "pares_impares": even_odd_ratio(numbers),
+        "distribuicao_paridade": parity_distribution(numbers),
         "soma": sum_distribution(numbers),
+        "qui_quadrado": chi_square_uniformity(numbers),
     }

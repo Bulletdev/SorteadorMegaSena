@@ -2,7 +2,13 @@
 
 import pytest
 
-from mega_sena.core import METHODS, SorteadorMegaSena
+from mega_sena.core import (
+    METHODS,
+    SorteadorMegaSena,
+    combinacoes_possiveis,
+    probabilidade_acerto,
+    score_anti_divisao,
+)
 
 SAMPLE = [
     [1, 2, 3, 4, 5, 6],
@@ -75,3 +81,62 @@ def test_analyze_empty(generator: SorteadorMegaSena) -> None:
 def test_default_loads_real_history() -> None:
     generator = SorteadorMegaSena()
     assert len(generator.historical_results) > 3000
+
+
+def test_combinacoes_possiveis_padrao() -> None:
+    assert combinacoes_possiveis() == 50_063_860
+    assert combinacoes_possiveis(7, 6) == 7
+
+
+def test_probabilidade_acerto_sena_simples() -> None:
+    assert probabilidade_acerto(6, 6) == pytest.approx(1 / 50_063_860)
+
+
+def test_probabilidade_acerto_soma_um() -> None:
+    total = sum(probabilidade_acerto(10, m) for m in range(7))
+    assert total == pytest.approx(1.0)
+
+
+def test_probabilidade_acerto_melhora_com_mais_dezenas() -> None:
+    assert probabilidade_acerto(10, 6) > probabilidade_acerto(6, 6)
+
+
+@pytest.mark.parametrize("k,acertos", [(5, 3), (21, 3), (6, 7), (6, -1)])
+def test_probabilidade_acerto_rejeita_fora_dos_limites(k: int, acertos: int) -> None:
+    with pytest.raises(ValueError):
+        probabilidade_acerto(k, acertos)
+
+
+def test_score_anti_divisao_limites() -> None:
+    assert 0.0 <= score_anti_divisao([2, 9, 17, 34, 46, 58]) <= 1.0
+
+
+def test_score_anti_divisao_penaliza_progressao() -> None:
+    progressao = score_anti_divisao([5, 10, 15, 20, 25, 30])
+    espalhado = score_anti_divisao([3, 17, 28, 39, 44, 58])
+    assert progressao < espalhado
+
+
+def test_score_anti_divisao_penaliza_datas() -> None:
+    datas = score_anti_divisao([1, 2, 7, 12, 19, 25])
+    assert datas < 1.0
+
+
+def test_gerar_anti_divisao_retorna_validas(generator: SorteadorMegaSena) -> None:
+    combos = generator.gerar_anti_divisao(num_combinations=3, oversample=50)
+    assert len(combos) == 3
+    for combo in combos:
+        assert len(set(combo)) == 6
+        assert all(1 <= num <= 60 for num in combo)
+        assert combo == sorted(combo)
+
+
+def test_gerar_anti_divisao_ordenado_por_score(generator: SorteadorMegaSena) -> None:
+    combos = generator.gerar_anti_divisao(num_combinations=5, oversample=100)
+    scores = [score_anti_divisao(c) for c in combos]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_gerar_anti_divisao_rejeita_zero(generator: SorteadorMegaSena) -> None:
+    with pytest.raises(ValueError):
+        generator.gerar_anti_divisao(num_combinations=0)

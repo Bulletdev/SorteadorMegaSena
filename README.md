@@ -26,6 +26,7 @@ Gerador de combinações para a Mega-Sena em Python, com interface gráfica, das
 - [Instalação](#instalação)
 - [Uso](#uso)
 - [Métodos de geração](#métodos-de-geração)
+- [Otimizações matemáticas](#otimizações-matemáticas)
 - [Dados](#dados)
 - [Testes](#testes)
 - [Aviso legal](#aviso-legal)
@@ -38,6 +39,7 @@ Gerador de combinações para a Mega-Sena em Python, com interface gráfica, das
 - Interface gráfica (Tkinter) com abas de gerador e de estatísticas.
 - Dashboard web interativo, que roda offline no navegador.
 - Atualizador de dados a partir da API pública de loterias.
+- Subpacote `ml/` de otimizações matemáticas fundamentadas e sem promessa de previsão: desdobramento com garantia, valor esperado, simulação e backtest walk-forward que mede as estratégias contra o histórico real.
 - Núcleo desacoplado da interface, coberto por testes automatizados.
 
 ## Estrutura
@@ -50,6 +52,11 @@ mega_sena/
   updater.py    # atualização dos dados via API pública
   gui.py        # interface gráfica (Tkinter)
   __main__.py   # python -m mega_sena
+  ml/           # otimizações matemáticas (estudo honesto)
+    simulate.py   # simulação de Monte Carlo e teste de colisão
+    wheels.py     # desdobramento com garantia (covering design)
+    ev.py         # valor esperado com divisão de prêmio e timing
+    backtest.py   # avaliação walk-forward contra o histórico real
 data/
   megasena_all.json     # histórico completo dos concursos
   mega_da_virada.json   # sorteios da Mega da Virada
@@ -121,6 +128,28 @@ python -m mega_sena.boloes caminho/do/bolao_dump_clean.json
 | `mixed` | Combinação de dezenas frequentes e menos frequentes. |
 | `random` | Geração totalmente aleatória. |
 
+## Otimizações matemáticas
+
+O subpacote `mega_sena/ml/` reúne otimizações matematicamente fundamentadas, com enquadramento honesto: num sorteio equiprovável nenhuma delas altera a probabilidade de acertar a sena, que é sempre 1 em 50.063.860, elas atuam apenas em reduzir o rateio, garantir faixas secundárias de forma condicional e informar o timing da aposta.
+
+| Módulo | O que faz | O que não faz |
+| --- | --- | --- |
+| `ml.wheels` | Desdobramento com garantia via covering design, com economia frente ao jogo múltiplo fechado. | Não aumenta a chance da sena, a garantia é condicional a acertar dezenas dentro do pool. |
+| `ml.ev` | Valor esperado com divisão de prêmio (Poisson), ponto de equilíbrio e índice de acúmulo. | Não diz quais números jogar, apenas quando o prêmio compensa o custo. |
+| `ml.simulate` | Simulação de Monte Carlo e teste de colisão (paradoxo do aniversário). | Não prevê resultados. |
+| `ml.backtest` | Avaliação walk-forward das estratégias contra o histórico real, usando os dados como evidência. | Não encontra estratégia vencedora, mostra com números que nenhuma supera o acaso. |
+
+No núcleo entram ainda a `score_anti_divisao`, que estima quão impopular é um jogo para reduzir co-ganhadores, e o teste qui-quadrado em `stats.chi_square_uniformity`, que audita a uniformidade do sorteio.
+
+```bash
+python -m mega_sena.ml.wheels --pool "1 7 13 19 25 31 37 43" --garantia 4
+python -m mega_sena.ml.ev --premio 200000000 --custo 6 --apostas 100000000
+python -m mega_sena.ml.backtest --janela 500
+python -m mega_sena.ml.backtest --evidencia
+```
+
+O backtest é a peça central do rigor do projeto, ele roda cada estratégia sobre o histórico real, gera cada aposta somente com os dados anteriores a cada sorteio e compara o desempenho ao baseline aleatório, o resultado reproduzível é que nenhuma estratégia baseada em frequência ou atraso supera o acaso, exatamente como a teoria prevê.
+
 ## Dados
 
 O histórico fica em `data/megasena_all.json`, no mesmo formato da API comunitária de loterias da Caixa. O atualizador baixa a base completa, recorta os sorteios da Mega da Virada e regenera o dataset usado pelo dashboard.
@@ -132,7 +161,7 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-A suíte cobre o núcleo de geração, as estatísticas e o carregamento de dados. O lint usa flake8 e pylint, executados também no CI em Python 3.9 a 3.12.
+A suíte cobre o núcleo de geração, as estatísticas, o carregamento de dados e as otimizações matemáticas, incluindo o backtest. O lint usa flake8 e pylint, executados também no CI em Python 3.9 a 3.12.
 
 ## Aviso legal
 
