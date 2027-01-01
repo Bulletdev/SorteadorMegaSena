@@ -35,7 +35,7 @@ Repository = "https://github.com/Bulletdev/SorteadorMegaSena"
 sorteador-mega-sena = "mega_sena.gui:main"
 
 [tool.setuptools]
-packages = ["mega_sena"]
+packages = ["mega_sena", "mega_sena.ml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -48,4 +48,4 @@ fail-under = 9.0
 max-line-length = 100
 
 [tool.pylint."messages control"]
-disable = ["too-few-public-methods", "import-outside-toplevel"]
+disable = ["too-few-public-methods", "import-outside-toplevel", "duplicate-code"]
