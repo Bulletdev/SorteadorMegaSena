@@ -248,7 +248,7 @@ class SorteadorMegaSena:
             raise ValueError("O número de combinações deve ser ao menos 1")
 
         total = max(oversample, num_combinations)
-        candidatos: Dict[tuple, List[int]] = {}
+        candidatos: dict[tuple, list[int]] = {}
         # Gera candidatos distintos; o limite de tentativas evita laço infinito.
         for _ in range(total * 5):
             combo = sorted(random.sample(self.all_numbers, COMBINATION_SIZE))  # nosec B311
